@@ -117,7 +117,8 @@ function drawCurve(P) {
 const sup = (n) => String(n).replace('-', '⁻').replace(/\d/g, (d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]);
 
 async function loadFeed() {
-  $('quake').innerHTML = '<option>— loading… —</option>';
+  quakes = [];
+  $('quake').innerHTML = '<option value="">— loading… —</option>';
   try {
     quakes = await fetchFeed($('feed').value);
     const sel = $('quake'); sel.innerHTML = '';
@@ -161,7 +162,12 @@ function init() {
   $('regime').addEventListener('change', (e) => { state.regime = e.target.value; render(); });
   for (const f of FEEDS) { const o = document.createElement('option'); o.value = f.v; o.textContent = f.t; $('feed').appendChild(o); }
   $('feed').addEventListener('change', loadFeed);
-  $('quake').addEventListener('change', () => { const q = quakes[+$('quake').value]; if (q) setMainshock(q); });
+  $('quake').addEventListener('change', (event) => {
+    const value = event.target.value;
+    if (value === '') return; // The placeholder is distinct from the first event ("0").
+    const q = quakes[Number(value)];
+    if (q) setMainshock(q);
+  });
   $('btn-mag').addEventListener('click', () => {
     const m = parseFloat($('in-mag').value);
     if (Number.isFinite(m) && m >= MAG_MIN && m <= MAG_MAX) setMainshock({ mag: m, place: `(magnitude ${m.toFixed(1)} scenario)`, time: Date.now() });
